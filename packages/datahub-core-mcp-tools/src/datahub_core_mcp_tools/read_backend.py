@@ -139,6 +139,13 @@ class ReadBackend(Protocol):
         ``owners.gql``). Search matches loosely: the caller compares names."""
         ...
 
+    def description_sources(self, urn: str) -> JsonObject | None:
+        """The entity's ``type`` and every description it has, edited in DataHub
+        and from the source system, for it and its columns
+        (``getDescriptionSources`` in ``descriptions.gql``); None when GMS
+        returns no entity."""
+        ...
+
 
 @dataclass(frozen=True)
 class ReadBackendBinding:
@@ -399,6 +406,17 @@ class GraphQLReadBackend:
         )
         found = (result.get("listOwnershipTypes") or {}).get("ownershipTypes") or []
         return [cast(JsonObject, t) for t in found if isinstance(t, dict)]
+
+    def description_sources(self, urn: str) -> JsonObject | None:
+        return cast(
+            JsonObject | None,
+            graphql_helpers.execute_graphql(
+                self.graph,
+                query=graphql_helpers.load_gql_document("descriptions.gql"),
+                variables={"urn": urn},
+                operation_name="getDescriptionSources",
+            ).get("entity"),
+        )
 
 
 def get_read_backend() -> ReadBackend:
