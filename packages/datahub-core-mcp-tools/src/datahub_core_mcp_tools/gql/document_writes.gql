@@ -18,3 +18,9 @@ query getDocumentAuthor {
     }
   }
 }
+
+# GMS checks here that the new parent exists and is neither the document nor
+# one of its descendants.
+mutation moveDocument($input: MoveDocumentInput!) {
+  moveDocument(input: $input)
+}
