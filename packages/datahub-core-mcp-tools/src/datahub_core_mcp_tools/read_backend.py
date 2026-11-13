@@ -146,6 +146,14 @@ class ReadBackend(Protocol):
         returns no entity."""
         ...
 
+    def structured_property(self, urn: str) -> JsonObject | None:
+        """The entity at ``urn`` with its ``type`` and, for a structured
+        property, ``exists`` and its ``definition`` (qualified name, cardinality,
+        value type;
+        ``getStructuredPropertyDefinition`` in ``structured_properties.gql``);
+        None when GMS returns no entity."""
+        ...
+
 
 @dataclass(frozen=True)
 class ReadBackendBinding:
@@ -415,6 +423,17 @@ class GraphQLReadBackend:
                 query=graphql_helpers.load_gql_document("descriptions.gql"),
                 variables={"urn": urn},
                 operation_name="getDescriptionSources",
+            ).get("entity"),
+        )
+
+    def structured_property(self, urn: str) -> JsonObject | None:
+        return cast(
+            JsonObject | None,
+            graphql_helpers.execute_graphql(
+                self.graph,
+                query=graphql_helpers.load_gql_document("structured_properties.gql"),
+                variables={"urn": urn},
+                operation_name="getStructuredPropertyDefinition",
             ).get("entity"),
         )
 
